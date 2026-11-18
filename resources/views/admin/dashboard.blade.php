@@ -1,26 +1,61 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Dashboard Admin</title>
-</head>
-<body>
+@extends('layouts.admin')
 
-    <h1>Dashboard Administrator</h1>
+@section('title', 'Dashboard')
+
+@section('content')
+
+<h1>Dashboard Administrator</h1>
+
+<p>Selamat datang, {{ auth()->user()->name }}!</p>
+
+<p>
+    Selamat datang di halaman pengelolaan
+    Ruang Belanja Online.
+</p>
+
+<div class="row">
+
+    <div class="card" style="flex:1">
+        <h3>Master Kategori</h3>
+        <p>Kelola kategori produk toko.</p>
+
+        <a class="btn"
+           href="{{ route('admin.categories.index') }}">
+            Kelola Kategori
+        </a>
+    </div>
+
+    <div class="card" style="flex:1">
+        <h3>Master Produk</h3>
+        <p>Kelola data dan informasi produk.</p>
+
+        <a class="btn"
+           href="{{ route('admin.products.index') }}">
+            Kelola Produk
+        </a>
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h3>Informasi Administrator</h3>
 
     <p>
-        Selamat datang,
+        Nama:
         {{ auth()->user()->name }}
     </p>
 
     <p>
-        Anda berhasil login sebagai administrator.
+        Email:
+        {{ auth()->user()->email }}
     </p>
 
-    <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit">Logout</button>
-    </form>
+    <p>
+        Role:
+        {{ auth()->user()->role }}
+    </p>
 
-</body>
-</html>
+</div>
+
+@endsection
