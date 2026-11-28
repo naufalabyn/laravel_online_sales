@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/admin/orders/{{order_id}}/confirm"
+method: PATCH
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: ""
+    language: text/javascript
+order: 1000

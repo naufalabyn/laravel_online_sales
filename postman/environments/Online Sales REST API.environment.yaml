@@ -1,0 +1,4 @@
+name: Online Sales REST API
+values:
+  - key: base_url
+    value: ''
