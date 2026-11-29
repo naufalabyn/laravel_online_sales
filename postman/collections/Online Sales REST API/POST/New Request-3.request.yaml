@@ -1,0 +1,30 @@
+$kind: http-request
+name: New Request
+url: "{{base_url}}/auth/login"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"admin@example.com\",\r
+
+    \    \"password\": \"Admin12345!\",\r
+
+    \    \"device_name\": \"Postman Admin\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "const json = pm.response.json();\r
+
+      \r
+
+      pm.collectionVariables.set(\r
+
+      \    'admin_token',\r
+
+      \    json.access_token\r
+
+      );"
+    language: text/javascript
+order: 4000

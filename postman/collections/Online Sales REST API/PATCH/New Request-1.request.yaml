@@ -1,0 +1,16 @@
+$kind: http-request
+name: New Request
+url: http://127.0.0.1:8000/api/v1/admin/orders/5/status
+method: PATCH
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: 8|eNBsYnHKKd0LOsWeoTdeyuD62oYFTrvH3hnu4j614d327926
+body:
+  type: json
+  content: "{\r
+
+    \    \"status\": \"processed\"\r
+
+    }"
+order: 2000
