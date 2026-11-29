@@ -1,0 +1,11 @@
+$kind: http-request
+name: Cancel Customer Order
+url: http://127.0.0.1:8000/api/v1/orders/7/cancel
+method: PATCH
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{customer_token}}"
+order: 4202

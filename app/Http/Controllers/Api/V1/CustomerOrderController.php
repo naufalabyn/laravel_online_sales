@@ -5,8 +5,12 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
+use App\Models\Product;
+use App\Models\StockMovement;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 
 class CustomerOrderController extends Controller
 {
@@ -24,6 +28,70 @@ class CustomerOrderController extends Controller
     public function show(Request $request, Order $order): OrderResource
     {
         abort_unless($order->user_id === $request->user()->id, 404);
+
         return new OrderResource($order->load('items'));
+    }
+
+    public function cancel(Request $request, Order $order): JsonResponse
+    {
+        return DB::transaction(function () use ($request, $order) {
+            $lockedOrder = Order::query()
+                ->whereKey($order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Customer hanya boleh membatalkan pesanan miliknya.
+            abort_unless(
+                $lockedOrder->user_id === $request->user()->id,
+                404
+            );
+
+            // Customer hanya boleh membatalkan pesanan pending.
+            if ($lockedOrder->status !== 'pending') {
+                return response()->json([
+                    'message' => 'Hanya pesanan pending yang dapat dibatalkan oleh customer.',
+                ], 409);
+            }
+
+            $lockedOrder->load('items');
+
+            foreach ($lockedOrder->items as $item) {
+                if (! $item->product_id) {
+                    continue;
+                }
+
+                $product = Product::query()
+                    ->whereKey($item->product_id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $product) {
+                    continue;
+                }
+
+                $product->increment('stock', $item->quantity);
+
+                StockMovement::create([
+                    'product_id' => $product->id,
+                    'user_id' => $request->user()->id,
+                    'type' => 'IN',
+                    'quantity' => $item->quantity,
+                    'reference' => 'CANCEL-'.$lockedOrder->code,
+                    'note' => 'Pengembalian stok karena pembatalan pesanan oleh customer',
+                    'movement_at' => now(),
+                ]);
+            }
+
+            $lockedOrder->update([
+                'status' => 'cancelled',
+            ]);
+
+            return response()->json([
+                'message' => 'Pesanan berhasil dibatalkan dan stok dikembalikan.',
+                'data' => new OrderResource(
+                    $lockedOrder->fresh()->load(['user', 'items'])
+                ),
+            ], 200);
+        });
     }
 }
